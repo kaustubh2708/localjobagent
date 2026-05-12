@@ -5,7 +5,7 @@ aiosqlite==0.20.0
 
 # LLM & Embeddings (local via Ollama)
 httpx==0.27.2
-numpy==1.26.4
+numpy>=1.26.4
 
 # Browser Automation
 playwright==1.49.1
