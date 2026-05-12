@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; font-size: 10pt; color: #1a1a1a;
+         line-height: 1.5; padding: 0.5in 0.6in; max-width: 8.5in; }
+  h1 { font-size: 18pt; text-align: center; margin-bottom: 2pt; color: #111; }
+  .contact { text-align: center; font-size: 9pt; color: #555; margin-bottom: 12pt; }
+  h2 { font-size: 11pt; color: #1a1a1a; border-bottom: 1.5px solid #333;
+       padding-bottom: 2pt; margin: 12pt 0 6pt 0; text-transform: uppercase;
+       letter-spacing: 0.5pt; }
+  .exp-header { display: flex; justify-content: space-between; margin-bottom: 2pt; }
+  .exp-title { font-weight: 600; }
+  .exp-duration { color: #555; font-size: 9pt; }
+  ul { padding-left: 18pt; margin: 4pt 0; }
+  li { margin-bottom: 2pt; }
+  .skills-row { margin-bottom: 2pt; }
+  .skills-label { font-weight: 600; }
+  .project-header { font-weight: 600; }
+  .project-stack { color: #555; font-size: 9pt; }
+</style>
+</head>
+<body>
+  <!-- This template is used by weasyprint to generate PDF resumes.
+       You can customise the CSS above to change the resume appearance.
+       The Python code in modules/tailorer.py generates HTML matching
+       this structure and converts it to PDF. -->
+
+  <h1>{{ name }}</h1>
+  <div class="contact">{{ contact }}</div>
+
+  {% if summary %}
+  <h2>Professional Summary</h2>
+  <p>{{ summary }}</p>
+  {% endif %}
+
+  {% for exp in experience %}
+  <div class="exp-header">
+    <span class="exp-title">{{ exp.title }} — {{ exp.company }}</span>
+    <span class="exp-duration">{{ exp.duration }}</span>
+  </div>
+  <ul>
+    {% for bullet in exp.bullets %}
+    <li>{{ bullet }}</li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+
+  {% for proj in projects %}
+  <div>
+    <span class="project-header">{{ proj.name }}</span>
+    <span class="project-stack">({{ proj.stack | join(', ') }})</span>
+  </div>
+  <ul>
+    {% for hl in proj.highlights %}
+    <li>{{ hl }}</li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+
+  {% if skills %}
+  <h2>Skills</h2>
+  {% for category, items in skills.items() %}
+  <div class="skills-row">
+    <span class="skills-label">{{ category }}:</span> {{ items | join(', ') }}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+</body>
+</html>

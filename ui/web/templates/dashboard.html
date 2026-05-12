@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- ═══ Stats Grid ═══ -->
+<div class="stats-grid">
+    <div class="stat-card blue" id="stat-jobs-today">
+        <div class="stat-label">Jobs Found Today</div>
+        <div class="stat-value">{{ stats.jobs_today }}</div>
+    </div>
+    <div class="stat-card green" id="stat-pending">
+        <div class="stat-label">Pending Review</div>
+        <div class="stat-value">{{ stats.pending_review }}</div>
+    </div>
+    <div class="stat-card amber" id="stat-applied">
+        <div class="stat-label">Applied</div>
+        <div class="stat-value">{{ stats.applied }}</div>
+    </div>
+    <div class="stat-card blue" id="stat-interviewing">
+        <div class="stat-label">Interviewing</div>
+        <div class="stat-value">{{ stats.interviewing }}</div>
+    </div>
+    <div class="stat-card red" id="stat-rejected">
+        <div class="stat-label">Rejected / Ghosted</div>
+        <div class="stat-value">{{ stats.rejected }}</div>
+    </div>
+    <div class="stat-card green" id="stat-response-rate">
+        <div class="stat-label">Response Rate</div>
+        <div class="stat-value">{{ stats.response_rate }}%</div>
+    </div>
+</div>
+
+<!-- ═══ Recent High-Scoring Jobs ═══ -->
+<div class="card" id="recent-jobs-card">
+    <div class="card-title">🔥 Recent High-Scoring Jobs</div>
+    <div class="card-subtitle">Jobs scoring 70+ in the latest discovery run</div>
+
+    {% if recent_jobs %}
+    <div class="data-table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Title</th>
+                    <th>Score</th>
+                    <th>Platform</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in recent_jobs %}
+                <tr>
+                    <td>{{ job.company }}</td>
+                    <td>{{ job.title }}</td>
+                    <td>
+                        <span class="score-badge {% if job.score >= 80 %}score-high{% elif job.score >= 60 %}score-mid{% else %}score-low{% endif %}">
+                            {{ job.score }}
+                        </span>
+                    </td>
+                    <td><span class="badge badge-blue">{{ job.platform }}</span></td>
+                    <td><a href="/jobs/{{ job.id }}" class="btn btn-ghost btn-sm" id="view-job-{{ job.id }}">View →</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <div class="empty-state-text">No high-scoring jobs yet</div>
+        <div>Run a discovery cycle to find matching jobs</div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

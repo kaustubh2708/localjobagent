@@ -1,0 +1,14 @@
+# ============================================================================
+# Screening Question Answers — Auto-populated
+# ============================================================================
+# This file is automatically updated when you answer unknown screening
+# questions during application. You can also manually add Q&A pairs here.
+#
+# Format:   "question text": "your answer"
+# The system uses fuzzy matching, so exact phrasing isn't required.
+
+"why are you looking for a new role": "Looking for roles with more ownership and impact in distributed systems."
+"what is your expected ctc": "25-35 LPA"
+"what is your notice period": "30 days, negotiable"
+"are you willing to relocate": "Yes, for the right opportunity"
+"how many years of experience do you have": "4 years"

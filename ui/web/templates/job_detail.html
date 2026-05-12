@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="job-detail-grid">
+    <!-- ═══ Left Column: JD + Actions ═══ -->
+    <div>
+        <div class="card" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 4px;">{{ job.title }}</h2>
+                    <div style="color: var(--text-secondary); font-size: 15px;">
+                        🏢 {{ job.company }} &nbsp;|&nbsp; 📍 {{ job.location or 'N/A' }}
+                    </div>
+                    <div style="margin-top: 8px;">
+                        <span class="badge badge-blue">{{ job.platform }}</span>
+                        {% if job.employment_type %}
+                        <span class="badge badge-teal">{{ job.employment_type }}</span>
+                        {% endif %}
+                        {% if job.requires_cover_letter %}
+                        <span class="badge badge-amber">Cover Letter Required</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if score %}
+                <div style="text-align: center;">
+                    <div class="score-badge {% if score.llm_score >= 80 %}score-high{% elif score.llm_score >= 60 %}score-mid{% else %}score-low{% endif %}"
+                         style="width: 64px; height: 40px; font-size: 20px;">
+                        {{ score.llm_score }}
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">/ 100</div>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if job.url %}
+            <div style="margin-top: 12px;">
+                <a href="{{ job.url }}" target="_blank" class="btn btn-ghost btn-sm" id="view-original-btn">
+                    🔗 View Original Posting
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Decision Actions -->
+            {% if not decision %}
+            <form method="post" action="/api/jobs/{{ job.id }}/decide" class="decision-actions" id="decision-form">
+                <button type="submit" name="decision" value="approved" class="btn btn-success" id="btn-approve">
+                    ✓ Approve & Tailor Resume
+                </button>
+                <button type="submit" name="decision" value="skipped" class="btn btn-danger" id="btn-skip">
+                    ✗ Skip
+                </button>
+                <button type="submit" name="decision" value="bookmarked" class="btn btn-warning" id="btn-bookmark">
+                    ★ Bookmark
+                </button>
+            </form>
+            {% else %}
+            <div style="margin-top: 16px;">
+                {% if decision.decision == 'approved' %}
+                <span class="badge badge-green" style="font-size: 14px; padding: 8px 16px;">
+                    ✓ Approved on {{ decision.decided_at | format_datetime }}
+                </span>
+                {% elif decision.decision == 'skipped' %}
+                <span class="badge badge-red" style="font-size: 14px; padding: 8px 16px;">
+                    ✗ Skipped on {{ decision.decided_at | format_datetime }}
+                </span>
+                {% elif decision.decision == 'bookmarked' %}
+                <span class="badge badge-amber" style="font-size: 14px; padding: 8px 16px;">
+                    ★ Bookmarked on {{ decision.decided_at | format_datetime }}
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if resume %}
+            <div style="margin-top: 16px; display: flex; gap: 10px;">
+                <a href="/resumes/{{ job.id }}" class="btn btn-primary btn-sm" id="download-resume-btn">📄 Download Resume</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Job Description -->
+        <div class="card">
+            <div class="card-title">📋 Job Description</div>
+            <div class="jd-content">{{ job.jd_text or 'No description available' }}</div>
+        </div>
+    </div>
+
+    <!-- ═══ Right Column: Score Breakdown + Salary ═══ -->
+    <div class="score-breakdown">
+        {% if score %}
+        <!-- Score Details -->
+        <div class="card">
+            <div class="card-title">🎯 Score Breakdown</div>
+            <div style="margin-top: 12px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text-secondary); font-size: 13px;">Embedding Similarity</span>
+                    <span style="font-weight: 600;">{{ '%.3f' | format(score.embedding_similarity or 0) }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text-secondary); font-size: 13px;">LLM Score</span>
+                    <span style="font-weight: 600;">{{ score.llm_score }}/100</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text-secondary); font-size: 13px;">Seniority Match</span>
+                    <span class="badge {% if score.seniority_match == 'good' %}badge-green{% elif score.seniority_match == 'stretch' %}badge-amber{% else %}badge-purple{% endif %}">
+                        {{ score.seniority_match or 'N/A' }}
+                    </span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text-secondary); font-size: 13px;">Confidence</span>
+                    <span class="badge {% if score.confidence == 'high' %}badge-green{% elif score.confidence == 'medium' %}badge-amber{% else %}badge-red{% endif %}">
+                        {{ score.confidence or 'N/A' }}
+                    </span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text-secondary); font-size: 13px;">Role Type</span>
+                    <span class="badge badge-blue">{{ score.role_type_detected or 'N/A' }}</span>
+                </div>
+            </div>
+
+            {% if score.reasoning %}
+            <div style="margin-top: 16px; padding: 12px; background: rgba(59,130,246,0.05); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-blue);">
+                <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">AI Reasoning</div>
+                <div style="font-size: 14px;">{{ score.reasoning }}</div>
+            </div>
+            {% endif %}
+
+            {% if score.needs_human_review %}
+            <div style="margin-top: 12px; padding: 12px; background: rgba(245,158,11,0.1); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-amber);">
+                ⚠️ Low confidence — review the full JD carefully before deciding
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Matched Skills -->
+        <div class="card">
+            <div class="card-title">✅ Matched Skills</div>
+            <div class="skill-tags">
+                {% for skill in matched_skills %}
+                <span class="skill-tag skill-matched">{{ skill }}</span>
+                {% endfor %}
+                {% if not matched_skills %}
+                <span style="color: var(--text-muted); font-size: 13px;">None detected</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Skill Gaps -->
+        <div class="card">
+            <div class="card-title">⚠️ Skill Gaps</div>
+            <div class="skill-tags">
+                {% for gap in gaps %}
+                <span class="skill-tag skill-gap">{{ gap }}</span>
+                {% endfor %}
+                {% if not gaps %}
+                <span style="color: var(--text-muted); font-size: 13px;">None detected</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Salary Estimate -->
+        {% if salary %}
+        <div class="card">
+            <div class="card-title">💰 Salary Estimate</div>
+            <div style="margin-top: 12px;">
+                {% if salary.estimate_low and salary.estimate_high %}
+                <div style="font-size: 24px; font-weight: 700; color: var(--accent-green);">
+                    {{ salary.estimate_low | format_salary }} – {{ salary.estimate_high | format_salary }}
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                    Source: {{ salary.source or 'N/A' }} &nbsp;|&nbsp; {{ salary.currency or 'INR' }}
+                </div>
+                {% else %}
+                <span style="color: var(--text-muted);">No salary data available</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

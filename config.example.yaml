@@ -1,0 +1,111 @@
+# ============================================================================
+# LocalJobAgent — Configuration
+# ============================================================================
+# Copy this file to config.yaml and customise for your setup.
+# All paths are relative to the project root unless absolute.
+
+# ---------------------------------------------------------------------------
+# Ollama Settings
+# ---------------------------------------------------------------------------
+ollama:
+  base_url: "http://localhost:11434"
+  model: "mistral"                    # For scoring, parsing, tailoring (mistral | llama3)
+  embedding_model: "nomic-embed-text" # For first-pass embedding similarity
+
+# ---------------------------------------------------------------------------
+# Active Profile
+# ---------------------------------------------------------------------------
+active_vault: "vault/resume_vault.docx"
+
+# ---------------------------------------------------------------------------
+# Job Search Settings
+# ---------------------------------------------------------------------------
+search:
+  keywords:
+    - "Backend Engineer"
+    - "Platform Engineer"
+    - "ML Engineer"
+  location: "Delhi, India"
+  remote: true
+  experience_years_min: 2
+  experience_years_max: 6
+  platforms:
+    linkedin: true
+    naukri: true
+    indeed: true
+    wellfound: true
+  max_jobs_per_platform_per_run: 50
+
+# ---------------------------------------------------------------------------
+# Scoring Thresholds
+# ---------------------------------------------------------------------------
+scoring:
+  embedding_similarity_threshold: 0.45  # Stage 1 filter (0.0 – 1.0)
+  llm_score_threshold: 70               # Stage 2 — only surface jobs ≥ this score
+
+# ---------------------------------------------------------------------------
+# Scheduling
+# ---------------------------------------------------------------------------
+schedule:
+  enabled: true
+  time: "09:00"                   # Local time, 24-hr format
+  timezone: "Asia/Kolkata"
+
+# ---------------------------------------------------------------------------
+# Application Settings
+# ---------------------------------------------------------------------------
+apply:
+  headed: true                    # Show browser window during automation
+  dry_run: false                  # Fill forms but never click Submit
+  delay_between_applications_min: 300   # seconds (5 min)
+  delay_between_applications_max: 900   # seconds (15 min)
+
+# ---------------------------------------------------------------------------
+# Salary Fallback Table  (used when Glassdoor scraping fails)
+# ---------------------------------------------------------------------------
+salary_fallback:
+  "Backend Engineer":
+    low: 1800000
+    high: 3500000
+    currency: "INR"
+  "ML Engineer":
+    low: 2000000
+    high: 4000000
+    currency: "INR"
+  "Frontend Engineer":
+    low: 1500000
+    high: 3000000
+    currency: "INR"
+  "DevOps Engineer":
+    low: 1800000
+    high: 3800000
+    currency: "INR"
+
+# ---------------------------------------------------------------------------
+# Notifications
+# ---------------------------------------------------------------------------
+notifications:
+  desktop: true
+  email:
+    enabled: false
+    smtp_host: ""
+    smtp_port: 587
+    from_address: ""
+    to_address: ""
+    password: ""                  # Better: store in .env and reference here
+
+# ---------------------------------------------------------------------------
+# Dashboard
+# ---------------------------------------------------------------------------
+dashboard:
+  web_port: 8000
+  tui_enabled: true
+
+# ---------------------------------------------------------------------------
+# Cookie Sessions  (optional — for platforms requiring login)
+# ---------------------------------------------------------------------------
+sessions:
+  linkedin_cookies_path: ""       # Path to exported cookies JSON file
+  naukri_cookies_path: ""
+  indeed_cookies_path: ""
+  wellfound_cookies_path: ""

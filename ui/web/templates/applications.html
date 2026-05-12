@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if applications %}
+<div class="data-table-container" id="applications-table">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Company</th>
+                <th>Title</th>
+                <th>Platform</th>
+                <th>Applied At</th>
+                <th>Status</th>
+                <th>Update</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td><strong>{{ app.company }}</strong></td>
+                <td>
+                    <a href="/jobs/{{ app.job_id }}" style="color: var(--accent-blue); text-decoration: none;">
+                        {{ app.title }}
+                    </a>
+                </td>
+                <td><span class="badge badge-blue">{{ app.platform }}</span></td>
+                <td>{{ app.applied_at | format_datetime }}</td>
+                <td>
+                    {% if app.status == 'applied' %}
+                    <span class="badge badge-blue">Applied</span>
+                    {% elif app.status == 'interviewing' %}
+                    <span class="badge badge-green">Interviewing</span>
+                    {% elif app.status == 'rejected' %}
+                    <span class="badge badge-red">Rejected</span>
+                    {% elif app.status == 'ghosted' %}
+                    <span class="badge badge-purple">Ghosted</span>
+                    {% elif app.status == 'failed' %}
+                    <span class="badge badge-red">Failed</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="post" action="/api/applications/{{ app.id }}/status"
+                          style="display: flex; gap: 6px;" id="status-form-{{ app.id }}">
+                        <select name="status" class="filter-select" style="padding: 4px 8px; font-size: 12px;">
+                            <option value="applied" {% if app.status == 'applied' %}selected{% endif %}>Applied</option>
+                            <option value="interviewing" {% if app.status == 'interviewing' %}selected{% endif %}>Interviewing</option>
+                            <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                            <option value="ghosted" {% if app.status == 'ghosted' %}selected{% endif %}>Ghosted</option>
+                        </select>
+                        <button type="submit" class="btn btn-ghost btn-sm">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">📬</div>
+    <div class="empty-state-text">No applications yet</div>
+    <div>Approve some jobs and apply to see them here</div>
+</div>
+{% endif %}
+{% endblock %}

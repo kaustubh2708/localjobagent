@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Database
+db/jobs.db
+
+# Generated files
+logs/
+*.pdf
+*.docx
+!vault/resume_vault_template.docx
+
+# Config (contains personal data)
+config.yaml
+
+# Cookie sessions
+cookies/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env

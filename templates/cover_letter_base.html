@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+  body { font-family: 'Inter', sans-serif; font-size: 11pt; color: #1a1a1a;
+         line-height: 1.6; padding: 1in; max-width: 8.5in; }
+  .header { margin-bottom: 24pt; }
+  .name { font-size: 14pt; font-weight: 600; }
+  .contact { font-size: 9pt; color: #555; margin-top: 4pt; }
+  .date { margin: 16pt 0 8pt 0; color: #555; }
+  .recipient { margin-bottom: 16pt; }
+  .body { white-space: pre-wrap; }
+  .signature { margin-top: 24pt; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="name">{{ name }}</div>
+    <div class="contact">{{ email }} | {{ phone }} | {{ location }}</div>
+  </div>
+  <div class="date">{{ date }}</div>
+  <div class="recipient">
+    <div>Hiring Manager</div>
+    <div>{{ company }}</div>
+  </div>
+  <div class="body">{{ cover_letter_text }}</div>
+  <div class="signature">{{ name }}</div>
+</body>
+</html>
