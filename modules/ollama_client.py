@@ -6,6 +6,7 @@ and embedding generation (for first-pass similarity filtering).
 All inference stays local — no cloud calls.
 """
 
+import asyncio
 import json
 import logging
 from typing import Any
@@ -21,6 +22,8 @@ logger = logging.getLogger(__name__)
 # LLM inference can take a while on local hardware
 _GENERATE_TIMEOUT = 300.0   # 5 min for complex generation
 _EMBED_TIMEOUT = 60.0       # 1 min for embeddings
+_MAX_RETRIES = 3
+_RETRY_BASE_DELAY = 2.0     # seconds, doubles each attempt
 
 
 class OllamaClient:
@@ -57,8 +60,7 @@ class OllamaClient:
         logger.debug("Ollama generate → model=%s, prompt_len=%d",
                       payload["model"], len(prompt))
 
-        resp = await self._client.post(url, json=payload)
-        resp.raise_for_status()
+        resp = await self._retry_request("POST", url, json=payload)
         data = resp.json()
         return data.get("response", "")
 
@@ -105,8 +107,7 @@ class OllamaClient:
             "model": self.embedding_model,
             "input": text,
         }
-        resp = await self._client.post(url, json=payload, timeout=_EMBED_TIMEOUT)
-        resp.raise_for_status()
+        resp = await self._retry_request("POST", url, json=payload, timeout=_EMBED_TIMEOUT)
         data = resp.json()
 
         # Ollama returns { "embeddings": [[...]] }
@@ -142,3 +143,36 @@ class OllamaClient:
 
     async def close(self):
         await self._client.aclose()
+
+    async def _retry_request(self, method: str, url: str, **kwargs):
+        """
+        Make an HTTP request with exponential-backoff retry.
+        Handles transient Ollama crashes (OOM, socket resets) that would
+        otherwise abort the entire unattended agent run.
+        """
+        last_exc = None
+        for attempt in range(_MAX_RETRIES):
+            try:
+                resp = await self._client.request(method, url, **kwargs)
+                resp.raise_for_status()
+                return resp
+            except (httpx.ConnectError, httpx.ReadTimeout, httpx.RemoteProtocolError) as e:
+                last_exc = e
+                delay = _RETRY_BASE_DELAY * (2 ** attempt)
+                logger.warning(
+                    "Ollama request failed (attempt %d/%d): %s — retrying in %.1fs",
+                    attempt + 1, _MAX_RETRIES, e, delay
+                )
+                await asyncio.sleep(delay)
+            except httpx.HTTPStatusError as e:
+                if e.response.status_code >= 500:
+                    last_exc = e
+                    delay = _RETRY_BASE_DELAY * (2 ** attempt)
+                    logger.warning(
+                        "Ollama 5xx error (attempt %d/%d): %s — retrying in %.1fs",
+                        attempt + 1, _MAX_RETRIES, e, delay
+                    )
+                    await asyncio.sleep(delay)
+                else:
+                    raise  # 4xx errors are not retryable
+        raise last_exc  # All retries exhausted

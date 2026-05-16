@@ -13,6 +13,7 @@ import random
 from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Any
+from urllib.parse import quote_plus
 
 from playwright.async_api import async_playwright, Browser, Page, BrowserContext
 
@@ -200,8 +201,8 @@ class LinkedInScraper(BaseScraper):
 
                 search_url = (
                     f"https://www.linkedin.com/jobs/search/"
-                    f"?keywords={keyword.replace(' ', '%20')}"
-                    f"&location={self.location.replace(' ', '%20')}"
+                    f"?keywords={quote_plus(keyword)}"
+                    f"&location={quote_plus(self.location)}"
                     f"&f_TPR=r604800"  # Past week
                     f"&position=1&pageNum=0"
                 )
@@ -406,8 +407,8 @@ class IndeedScraper(BaseScraper):
 
                 search_url = (
                     f"https://in.indeed.com/jobs"
-                    f"?q={keyword.replace(' ', '+')}"
-                    f"&l={self.location.split(',')[0].strip().replace(' ', '+')}"
+                    f"?q={quote_plus(keyword)}"
+                    f"&l={quote_plus(self.location.split(',')[0].strip())}"
                     f"&fromage=7"  # Last 7 days
                 )
 

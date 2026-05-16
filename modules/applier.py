@@ -20,6 +20,7 @@ import random
 import re
 import subprocess
 from datetime import datetime
+from urllib.parse import quote
 
 import yaml
 from playwright.async_api import async_playwright, Page, BrowserContext
@@ -104,7 +105,7 @@ async def _human_input(question: str) -> str:
     Prompt the user for input when an unknown screening question is encountered.
     Runs in a separate thread to avoid blocking the event loop.
     """
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     answer = await loop.run_in_executor(
         None,
         lambda: input(f"\n⚠ Unknown question: {question}\nYour answer: ")
@@ -433,7 +434,7 @@ async def _apply_email(job: Job, resume: Resume, profile_data: dict) -> str:
     )
 
     # Open default mail client with mailto: link
-    mailto = f"mailto:{to_email}?subject={subject}&body={body}"
+    mailto = f"mailto:{to_email}?subject={quote(subject)}&body={quote(body)}"
     try:
         subprocess.run(["open", mailto], check=True)
         return "email_draft_opened"

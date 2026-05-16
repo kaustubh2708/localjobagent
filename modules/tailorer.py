@@ -7,6 +7,7 @@ existing content. It must NEVER invent new facts.
 """
 
 import json
+import html
 import logging
 import os
 from datetime import datetime
@@ -245,18 +246,21 @@ def _generate_resume_html(tailored: dict, personal: dict,
 """]
 
     # Header
-    html_parts.append(f"<h1>{personal.get('name', '')}</h1>")
+    name = html.escape(personal.get('name', ''))
+    html_parts.append(f"<h1>{name}</h1>")
     contact = " | ".join(filter(None, [
-        personal.get("email"), personal.get("phone"),
-        personal.get("linkedin"), personal.get("github"),
-        personal.get("location")
+        html.escape(personal.get("email", "") or ""),
+        html.escape(personal.get("phone", "") or ""),
+        html.escape(personal.get("linkedin", "") or ""),
+        html.escape(personal.get("github", "") or ""),
+        html.escape(personal.get("location", "") or ""),
     ]))
     html_parts.append(f'<div class="contact">{contact}</div>')
 
     # Summary
     summary = tailored.get("summary", "")
     if summary:
-        html_parts.append(f"<h2>Professional Summary</h2><p>{summary}</p>")
+        html_parts.append(f"<h2>Professional Summary</h2><p>{html.escape(summary)}</p>")
 
     # Experience
     experiences = tailored.get("selected_experience", [])
@@ -265,15 +269,15 @@ def _generate_resume_html(tailored: dict, personal: dict,
         for exp in experiences:
             html_parts.append('<div class="exp-header">')
             html_parts.append(
-                f'<span class="exp-title">{exp.get("title", "")} — '
-                f'{exp.get("company", "")}</span>'
+                f'<span class="exp-title">{html.escape(exp.get("title", ""))} — '
+                f'{html.escape(exp.get("company", ""))}</span>'
             )
             html_parts.append(
-                f'<span class="exp-duration">{exp.get("duration", "")}</span>'
+                f'<span class="exp-duration">{html.escape(exp.get("duration", ""))}</span>'
             )
             html_parts.append("</div><ul>")
             for bullet in exp.get("bullets", []):
-                html_parts.append(f"<li>{bullet}</li>")
+                html_parts.append(f"<li>{html.escape(bullet)}</li>")
             html_parts.append("</ul>")
 
     # Projects
@@ -281,13 +285,13 @@ def _generate_resume_html(tailored: dict, personal: dict,
     if projects:
         html_parts.append("<h2>Projects</h2>")
         for proj in projects:
-            stack_str = ", ".join(proj.get("stack", []))
+            stack_str = ", ".join(html.escape(s) for s in proj.get("stack", []))
             html_parts.append(
-                f'<div><span class="project-header">{proj.get("name", "")}</span>'
+                f'<div><span class="project-header">{html.escape(proj.get("name", ""))}</span>'
                 f' <span class="project-stack">({stack_str})</span></div><ul>'
             )
             for hl in proj.get("highlights", []):
-                html_parts.append(f"<li>{hl}</li>")
+                html_parts.append(f"<li>{html.escape(hl)}</li>")
             html_parts.append("</ul>")
 
     # Skills
@@ -296,9 +300,10 @@ def _generate_resume_html(tailored: dict, personal: dict,
         html_parts.append("<h2>Skills</h2>")
         for cat, items in skills.items():
             if items:
+                escaped_items = ", ".join(html.escape(i) for i in items)
                 html_parts.append(
                     f'<div class="skills-row"><span class="skills-label">'
-                    f'{cat.title()}:</span> {", ".join(items)}</div>'
+                    f'{html.escape(cat.title())}:</span> {escaped_items}</div>'
                 )
 
     # Education
@@ -306,18 +311,18 @@ def _generate_resume_html(tailored: dict, personal: dict,
         html_parts.append("<h2>Education</h2>")
         for edu in education:
             if isinstance(edu, dict):
-                line = f"{edu.get('degree', '')} — {edu.get('institution', '')}"
+                line = f"{html.escape(edu.get('degree', ''))} — {html.escape(edu.get('institution', ''))}"
                 if edu.get("year"):
-                    line += f" ({edu['year']})"
+                    line += f" ({html.escape(str(edu['year']))})"
                 html_parts.append(f"<p>{line}</p>")
             else:
-                html_parts.append(f"<p>{edu}</p>")
+                html_parts.append(f"<p>{html.escape(str(edu))}</p>")
 
     # Certifications
     if certifications:
         html_parts.append("<h2>Certifications</h2><ul>")
         for cert in certifications:
-            html_parts.append(f"<li>{cert}</li>")
+            html_parts.append(f"<li>{html.escape(str(cert))}</li>")
         html_parts.append("</ul>")
 
     html_parts.append("</body></html>")

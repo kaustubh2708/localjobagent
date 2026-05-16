@@ -16,18 +16,22 @@ import argparse
 import asyncio
 import logging
 import os
-import signal
 import sys
 import threading
 
 import uvicorn
 
 from db.session import init_db, close_db
-from modules.config import load_config, dashboard_cfg, apply_cfg
+from modules.config import load_config, dashboard_cfg
 
 # ── Logging setup ─────────────────────────────────────────────────────
 LOG_FORMAT = "%(asctime)s │ %(levelname)-8s │ %(name)-25s │ %(message)s"
 LOG_DATE = "%H:%M:%S"
+
+# Ensure logs directory exists BEFORE setting up the FileHandler,
+# otherwise the very first run crashes before main() is even called.
+_LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+os.makedirs(_LOG_DIR, exist_ok=True)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -36,10 +40,7 @@ logging.basicConfig(
     handlers=[
         logging.StreamHandler(sys.stdout),
         logging.FileHandler(
-            os.path.join(
-                os.path.dirname(os.path.abspath(__file__)),
-                "logs", "agent.log"
-            ),
+            os.path.join(_LOG_DIR, "agent.log"),
             mode="a"
         ),
     ]

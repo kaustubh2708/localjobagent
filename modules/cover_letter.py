@@ -6,6 +6,7 @@ Max 250 words, uses ONLY facts from the vault.
 """
 
 import json
+import html
 import logging
 import os
 from datetime import datetime
@@ -113,7 +114,14 @@ async def generate_cover_letter(job_id: int) -> dict:
 
 def _generate_cover_letter_pdf(text: str, personal: dict, job, output_path: str):
     """Convert cover letter text to a PDF."""
-    html = f"""<!DOCTYPE html>
+    esc_name = html.escape(personal.get('name', ''))
+    esc_email = html.escape(personal.get('email', ''))
+    esc_phone = html.escape(personal.get('phone', ''))
+    esc_location = html.escape(personal.get('location', ''))
+    esc_company = html.escape(job.company)
+    esc_text = html.escape(text)
+
+    html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -132,22 +140,22 @@ def _generate_cover_letter_pdf(text: str, personal: dict, job, output_path: str)
 </head>
 <body>
   <div class="header">
-    <div class="name">{personal.get('name', '')}</div>
-    <div class="contact">{personal.get('email', '')} | {personal.get('phone', '')} | {personal.get('location', '')}</div>
+    <div class="name">{esc_name}</div>
+    <div class="contact">{esc_email} | {esc_phone} | {esc_location}</div>
   </div>
   <div class="date">{datetime.now().strftime('%B %d, %Y')}</div>
   <div class="recipient">
     <div>Hiring Manager</div>
-    <div>{job.company}</div>
+    <div>{esc_company}</div>
   </div>
-  <div class="body">{text}</div>
-  <div class="signature">{personal.get('name', '')}</div>
+  <div class="body">{esc_text}</div>
+  <div class="signature">{esc_name}</div>
 </body>
 </html>"""
 
     try:
-        from weasyprint import HTML
-        HTML(string=html).write_pdf(output_path)
+        from weasyprint import HTML as WeasyprintHTML
+        WeasyprintHTML(string=html_content).write_pdf(output_path)
         logger.info("Cover letter PDF saved: %s", output_path)
     except ImportError:
         logger.warning("weasyprint not available — cover letter PDF skipped")

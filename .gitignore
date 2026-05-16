@@ -22,6 +22,7 @@ logs/
 
 # Config (contains personal data)
 config.yaml
+answers.yaml
 
 # Cookie sessions
 cookies/

@@ -193,9 +193,10 @@ class LocalJobAgentTUI(App):
         """Load pending jobs from DB."""
         async with get_session() as session:
             result = await session.execute(
-                select(Job, Score)
+                select(Job, Score, SalaryEstimate)
                 .join(Score, Job.id == Score.job_id)
                 .outerjoin(Decision, Job.id == Decision.job_id)
+                .outerjoin(SalaryEstimate, Job.id == SalaryEstimate.job_id)
                 .where(Decision.id.is_(None))
                 .where(Score.llm_score >= 50)  # Show more in TUI
                 .order_by(Score.llm_score.desc())
@@ -203,14 +204,7 @@ class LocalJobAgentTUI(App):
             rows = result.all()
 
         self.jobs_data = []
-        for job, score in rows:
-            # Get salary
-            async with get_session() as session:
-                sal_result = await session.execute(
-                    select(SalaryEstimate).where(SalaryEstimate.job_id == job.id)
-                )
-                salary = sal_result.scalar_one_or_none()
-
+        for job, score, salary in rows:
             salary_str = "N/A"
             salary_low = None
             salary_high = None
@@ -220,12 +214,6 @@ class LocalJobAgentTUI(App):
                 salary_low = salary.estimate_low
                 salary_high = salary.estimate_high
                 salary_source = salary.source or ""
-
-            confidence_indicator = {
-                "high": "🟢",
-                "medium": "🟡",
-                "low": "🔴"
-            }.get(score.confidence, "⚪")
 
             self.jobs_data.append({
                 "job_id": job.id,
